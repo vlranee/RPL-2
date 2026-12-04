@@ -1,32 +1,46 @@
-# StaRent Camp
+# StaRent Camp 
+Aplikasi desktop Java Swing untuk penyewaan perlengkapan camping. Gabungan dari semua pertemuan: desain (P1), OOP (P2), MVC (P3), JDBC + database, dan JasperReports (P6).
 
-Aplikasi desktop Java Swing untuk penyewaan alat camping. Praktikum Rekayasa Perangkat Lunak 2.
+## Fitur
+**Semua pengguna:** sign up (pelanggan dengan data diri, admin dengan kode admin) dan login. Peran dikenali otomatis.
 
-**Teknologi:** Java 21, Swing, MySQL, Maven, NetBeans 17
+**Pelanggan:** katalog barang (cari + filter kategori), keranjang, atur tanggal dan lama sewa, sewa sekarang (stok berkurang otomatis), riwayat sewa, preview invoice dan simpan PDF.
 
-## Pertemuan 3: Login (JDBC)
+**Admin:** dashboard (ringkasan angka, transaksi terbaru, stok menipis), penyewaan (semua transaksi + invoice), pengembalian (denda otomatis, stok pulih), inventaris (tambah/ubah/hapus barang), daftar pelanggan.
 
-- Project: `login`, database `db_login`, tabel `loginn`
-- Login memakai JDBC (`PreparedStatement`)
-- Validasi field kosong dan pesan jika username/password salah
+## Cara menjalankan
+1. Nyalakan MySQL/MariaDB (mis. XAMPP).
+2. Import `database/db_starent.sql` (lewat phpMyAdmin atau `mysql -u root < database/db_starent.sql`).
+   **Skrip ini menghapus dan membuat ulang tabel `db_starent`.**
+3. Buka folder ini di NetBeans (proyek Maven, Java 17+), **Clean and Build**, lalu Run `com.mycompany.starent.Main`.
+   Atau: `mvn compile exec:java`.
 
-## Pertemuan 4: Sign Up (Hibernate) Pelanggan & Sign Up Admin (StaRent)
+Akun contoh:
+| Peran | Username | Password |
+|---|---|---|
+| Admin | `admin` | `admin123` |
+| Pelanggan | `budi` | `budi123` |
+| Pelanggan | `sari` | `sari123` |
 
-- Project: `signup`, memakai database dan tabel yang sama dengan `login`
-- Sign Up memakai Hibernate (entity `User`, `hibernate.cfg.xml`)
-- Validasi: field kosong, konfirmasi password, username sudah dipakai
-- Setelah sign up berhasil, pindah ke form Login (JDBC) dari project `login`
+Kode untuk sign up admin: `STARENT-ADMIN` (ganti lewat environment variable `STARENT_ADMIN_CODE`).
 
-- Project: `starent`, database `db_starent`
-- [x] Login admin (JDBC + BCrypt)
-- [x] Dashboard dengan sidebar navigasi
-- [ ] Sign Up Admin
-- [ ] Pelanggan (tambah, ubah, hapus, cari)
+Koneksi database default `localhost:3306`, user `root`, tanpa password. Ubah tanpa edit kode lewat `STARENT_DB_URL`, `STARENT_DB_USER`, `STARENT_DB_PASS`.
 
-## Cara Menjalankan
+## Struktur
+```
+com.mycompany.starent
+ ├─ Main                  pindah layar
+ ├─ config/DB             koneksi
+ ├─ model/                data
+ ├─ dao/                  semua SQL
+ ├─ service/              aturan bisnis + transaksi
+ ├─ controller/           penghubung view dan service
+ ├─ report/InvoicePrinter JasperReports
+ └─ view/                 login, sign up, admin/, pelanggan/
+```
 
-1. Nyalakan MySQL (XAMPP) dan buat database sesuai project.
-2. Buka project di NetBeans, klik kanan → **Reload POM**.
-3. Khusus `signup`: **Clean and Build** project `login` dulu.
-4. Khusus `starent`: jalankan `SeedAdmin.java` sekali (akun `admin` / `admin123`).
-5. **Clean and Build**, lalu **Run** (main class: `Main`).
+## Aturan
+Total sewa = harga/hari x jumlah x lama. Deposit per unit dikembalikan saat barang kembali. Denda = hari terlambat x tarif sewa harian seluruh barang. Barang yang pernah disewa tidak bisa dihapus (set stok 0).
+
+## Logo invoice
+Opsional: letakkan `logo.png` atau `logo.jpg` di `src/main/resources/reports/`.
